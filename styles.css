@@ -1,0 +1,15 @@
+#extension-panel {
+    background: white;
+    padding: 0px,0px,0px,0px;
+}
+
+.media-button-row, .sleeve-button-row {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 6px;
+}
+
+.grade-button {
+    padding: 4px 6px;
+    width: 25px;
+}

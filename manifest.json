@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "marketplace_extension",
+  "version": "0.1.0",
+  "description": "Pricing suggestions",
+
+  "permissions": [
+    "storage"
+  ],
+
+  "host_permissions": [
+    "https://www.discogs.com/*",
+    "https://api.frankfurter.dev/*"
+  ],
+
+  "content_scripts": [
+    {
+      "matches": ["https://www.discogs.com/*"],
+      "js": [
+        "currency.js",
+        "parser.js",
+        "algorithm.js",
+        "ui.js",
+        "content.js"
+      ],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
