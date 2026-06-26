@@ -18,8 +18,8 @@
       "matches": ["https://www.discogs.com/*"],
       "js": [
         "currency.js",
-        "parser.js",
         "algorithm.js",
+        "parser.js",
         "ui.js",
         "content.js"
       ],

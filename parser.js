@@ -89,31 +89,91 @@ function extractSellerInfo(row) {
     }
 }
 
-console.log("Extension loaded");
-const rows = document.querySelectorAll(".shortcut_navigable");
-const listings = [];
+const GRADE_SCORES = {
+    "Poor (P)": 0,
+    "Fair (F)": 0.5,
+    "Good (G)": 1,
+    "Good Plus (G+)": 1.5,
+    "Very Good (VG)": 2.5,
+    "Very Good Plus (VG+)": 5,
+    "Near Mint (NM or M-)": 10,
+    "Mint (M)": 12,
+    "Sealed": 14,
 
-for (const row of rows) {
-    const conditions = extractCondition(row);
-    const sellerInfo = extractSellerInfo(row);
+    "No Cover": 0,
+    "Generic": 0
+};
 
-    const priceValue = row.querySelector(".price").getAttribute("data-pricevalue") ?? null;
-    const currency = row.querySelector(".price").getAttribute("data-currency") ?? null;
+const MEDIA_WEIGHT = 0.75;
+const SLEEVE_WEIGHT = 1 - MEDIA_WEIGHT;
 
-    const listing = {
-        mediaCondition: conditions.mediaCondition,
-        sleeveCondition: conditions.sleeveCondition,
-        priceValue: priceValue,
-        currency: currency,
-        country: sellerInfo.country,
-        ratingPercent: sellerInfo.ratingPercent,
-        ratingCount: sellerInfo.ratingCount
-    };
+class Listing {
+    constructor(row) {
+        const conditions = extractCondition(row);
+        const sellerInfo = extractSellerInfo(row);
+        const price = row.querySelector(".price");
 
-    listings.push(listing);
+        this.mediaCondition = conditions.mediaCondition;
+        this.sleeveCondition = conditions.sleeveCondition;
+        this.priceValue = Number(price.dataset.pricevalue ?? null);
+        this.currency = price.dataset.currency ?? null;
+        this.country = sellerInfo.country;
+        this.ratingPercent = sellerInfo.ratingPercent;
+        this.ratingCount = Number(sellerInfo.ratingCount);
+        this.priceEUR = null
+        this.effectiveGrade = null
+    }
+
+    computeEURprice(exchangeData) {
+        this.priceEUR = convertToEUR(
+            this.priceValue,
+            this.currency,
+            exchangeData
+        )
+    }
+
+    computeEffectiveGrade() {
+        const media = GRADE_SCORES[this.mediaCondition];
+        const sleeve = GRADE_SCORES[this.sleeveCondition];
+
+        this.effectiveGrade = 
+            media * MEDIA_WEIGHT + 
+            sleeve * SLEEVE_WEIGHT
+    }
+
 }
 
-console.table(listings);
+async function loadMarketplace() {
+    const exchangeData = await getExchangeData();
+    const rows = document.querySelectorAll(".shortcut_navigable");
+    const listings = [];
+
+    for (const row of rows) {
+        const listing = new Listing(row);
+        listing.computeEURprice(exchangeData);
+        listing.computeEffectiveGrade();
+        listings.push(listing);
+    }
+
+    console.table(listings);
+    return listings;
+}
+
+async function main() {
+    const listings = await loadMarketplace();
+}
+
+main();
+
+
+
+
+
+
+
+
+
+
 
 
 

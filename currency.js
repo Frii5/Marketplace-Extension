@@ -1,10 +1,12 @@
 // Converts any currency to EUR, type has to be string such as "USD"
 function convertToEUR(amount, currency, exchangeData) {
+    amount = Number(amount)
+    
     if (currency === "EUR") {
         return amount;
     }
 
-    return amount / exchangeData.rates[currency];
+    return amount / Number(exchangeData.rates[currency]);
 }
 
 async function fetchExchangeRates() {
@@ -54,15 +56,3 @@ async function getExchangeData() {
         }
     }
 }
-
-async function testExchange() {
-    console.log("exchange test");
-
-    const exchangeData = await getExchangeData();
-
-    console.log(
-        convertToEUR(100, "DKK", exchangeData)
-    );
-}
-
-testExchange();
