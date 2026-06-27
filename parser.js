@@ -161,6 +161,18 @@ async function loadMarketplace() {
 
 async function main() {
     const listings = await loadMarketplace();
+
+    const clusters = buildGradeClusters(listings);
+
+    console.table(
+        clusters.map(cluster => ({
+            defaultGrade: cluster.defaultGrade,
+            center: cluster.center,
+            count: cluster.count
+        }))
+    );
+
+    console.log(clusters);
 }
 
 main();
