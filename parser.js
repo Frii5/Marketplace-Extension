@@ -168,7 +168,8 @@ async function main() {
         clusters.map(cluster => ({
             defaultGrade: cluster.defaultGrade,
             center: cluster.center,
-            count: cluster.count
+            count: cluster.count,
+            anchorPrice: cluster.anchorPrice
         }))
     );
 

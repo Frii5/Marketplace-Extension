@@ -65,7 +65,69 @@ function removeOutliersIQR(values) {
     return values.filter(value => value >= lower && value <= upper);
 }
 
+function computeAnchorprices(prices) {
+    const validPrices = prices
+        .filter(price => Number.isFinite(price) && price > 0)
+        .sort((a,b) => a - b);
 
+    if (validPrices.length === 0) {
+        return null;
+    }
+
+    if (validPrices.length < 4) {
+        return median(validPrices);
+    }
+    
+    const cleanedPrices = removeOutliersIQR(validPrices);
+
+    if (cleanedPrices.length === 0) {
+        return median(validPrices);
+    }
+
+    if (cleanedPrices.length < 4) {
+        return median(cleanedPrices);
+    }
+
+    // Construct empty array for price bins 1 eur increments
+    const maxPrice = Math.ceil(Math.max(...cleanedPrices));
+    const bins = Array.from(
+        {length: maxPrice + 1},
+        () => []
+    );
+
+    // Populate bins
+    for (const price of cleanedPrices) {
+        const idx = Math.floor(price);
+        bins[idx].push(price);
+    }
+
+    // Find longest bin length
+    let maxBinCount = 0;
+    for (const bin of bins) {
+        if (bin.length > maxBinCount) {
+            maxBinCount = bin.length;
+        }
+    }
+
+    const densestPrices = [];
+
+    for (const bin of bins) {
+        if (bin.length === maxBinCount) {
+            densestPrices.push(...bin)
+        }
+    }
+    // DEBUG
+    console.log("validPrices", validPrices);
+    console.log("cleanedPrices", cleanedPrices);
+    console.log("bins", bins);
+    console.log("maxBinCount", maxBinCount);
+    console.log("densestPrices", densestPrices);
+    console.log("anchor", median(densestPrices));
+
+
+    return median(densestPrices);
+
+}
 
 
 function uniqueMediaGrades(listings) {
@@ -121,7 +183,17 @@ class Cluster {
         return this.listings.length;
     }
 
+    AnchorPrices() {
+        const prices = [];
+        for (const listing of this.listings) {
+            if (Number.isFinite(listing.priceEUR) && listing.priceEUR > 0) {
+                prices.push(listing.priceEUR);
+            }
+        }
 
+        this.anchorPrice = computeAnchorprices(prices);
+        return this.anchorPrice;
+    }
 }
 
 // Needs to be better than this:::
@@ -230,6 +302,10 @@ function buildGradeClusters(listings) {
         listings,
         initialClusters
     );
+
+    for (const cluster of clusters) {
+        cluster.AnchorPrices();
+    }
 
     return clusters;
 }
